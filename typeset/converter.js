@@ -76,7 +76,7 @@ const makeMathErrorHandler = (inputPath, log) => (errorPairs) => {
       // MathML entries don't have a data-math attribute to match back to a
       // source element, so look for a source marker within the failing math.
       const mathDoc = parseXML(match.mathSource, 'text/html')
-      const mathElements = Object.values(mathDoc.getElementsByTagName('*'))
+      const mathElements = Array.from(mathDoc.getElementsByTagName('*'))
       const sourceElement = mathElements.find((el) => el.getAttribute('data-sm'))
       if (sourceElement) matchInfo['data-sm'] = sourceElement.getAttribute('data-sm')
     }
