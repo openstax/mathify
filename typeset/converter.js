@@ -53,7 +53,6 @@ const makeMathErrorHandler = (inputPath, log) => (errorPairs) => {
     const matchInfo = { errors: err, tagName: match.node.name }
     const { attributes } = match.node
     let element
-    // TODO: Ideally this would work for mathml elements too
     if ('data-math' in attributes) {
       const dataMath = attributes['data-math']
       element = elements.find((el) => el.getAttribute('data-math') === dataMath)
@@ -73,6 +72,13 @@ const makeMathErrorHandler = (inputPath, log) => (errorPairs) => {
         })
         if (matchInfo['data-sm']) break
       }
+    } else {
+      // MathML entries don't have a data-math attribute to match back to a
+      // source element, so look for a source marker within the failing math.
+      const mathDoc = parseXML(match.mathSource, 'text/html')
+      const mathElements = Object.values(mathDoc.getElementsByTagName('*'))
+      const sourceElement = mathElements.find((el) => el.getAttribute('data-sm'))
+      if (sourceElement) matchInfo['data-sm'] = sourceElement.getAttribute('data-sm')
     }
     log.error(JSON.stringify(matchInfo, Object.keys(matchInfo).filter((k) => matchInfo[k]), 2))
   })
